@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Clínica - Sistema de Agendamento</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; line-height: 1.6; }
+        input, select, button { width: 100%; padding: 10px; margin: 5px 0; box-sizing: border-box; }
+        .agendamento { border: 1px solid #ddd; padding: 10px; margin-top: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Agendamento</h1>
+    <input type="text" id="nome" placeholder="Nome">
+    <input type="text" id="cpf" placeholder="CPF">
+    <select id="especialidade">
+        <option value="Médico">Médico</option>
+        <option value="Exames">Exames</option>
+    </select>
+    <input type="date" id="data">
+    <button onclick="enviar()">Agendar</button>
+
+    <hr>
+    <h3>Buscar por CPF</h3>
+    <input type="text" id="buscaCpf" placeholder="Digite o CPF">
+    <button onclick="buscar()">Consultar</button>
+    <div id="lista"></div>
+
+    <script>
+        async function enviar() {
+            const dados = {
+                nome: document.getElementById('nome').value,
+                cpf: document.getElementById('cpf').value,
+                especialidade: document.getElementById('especialidade').value,
+                data: document.getElementById('data').value
+            };
+            await fetch('/agendar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(dados)
+            });
+            alert('Agendado!');
+        }
+
+        async function buscar() {
+            const cpf = document.getElementById('buscaCpf').value;
+            const res = await fetch(`/consultar/${cpf}`);
+            const agendamentos = await res.json();
+            const lista = document.getElementById('lista');
+            lista.innerHTML = agendamentos.map(a => `
+                <div class="agendamento">
+                    ${a.data} - ${a.especialidade} <br>
+                    <button style="background:red; color:white" onclick="cancelar(${a.id})">Cancelar</button>
+                </div>
+            `).join('');
+        }
+
+        async function cancelar(id) {
+            await fetch(`/cancelar/${id}`, { method: 'DELETE' });
+            buscar();
+        }
+    </script>
+</body>
+</html>
